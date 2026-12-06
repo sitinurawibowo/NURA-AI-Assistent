@@ -1,0 +1,37 @@
+# === Core (wajib) ===
+pyyaml>=6.0
+python-dotenv>=1.0
+requests>=2.31
+psutil>=5.9
+
+# === Supaya tampilan CLI cantik ===
+rich>=13.7
+
+# === GUI desktop modern ===
+customtkinter>=5.2
+
+# === Suara (opsional tapi disarankan) ===
+pyttsx3>=2.90          # Text-to-Speech offline (SAPI5 di Windows)
+edge-tts>=7.0          # TTS neural Bahasa Indonesia (butuh internet; butuh ffmpeg)
+SpeechRecognition>=3.10 # Speech-to-Text (Google/Whisper)
+sounddevice>=0.4.6     # Rekaman & pemutaran audio tanpa PyAudio
+numpy>=1.24            # Dibutuhkan sounddevice untuk beberapa mode
+webrtcvad-wheels>=2.0  # Deteksi suara (VAD) tahan noise untuk mikrofon
+
+# === Kontrol volume Windows ===
+pycaw>=20240210
+comtypes>=1.2
+
+# === Integrasi LLM (opsional, pilih salah satu) ===
+openai>=1.30           # Untuk OpenAI / Groq / OpenRouter / LM Studio (OpenAI-compatible)
+google-genai>=2.34     # Gemini Interactions API (client.interactions.create)
+
+# === Web API + dashboard + WhatsApp webhook ===
+fastapi>=0.110
+uvicorn>=0.29
+httpx>=0.27            # untuk TestClient / integrasi HTTP opsional
+
+# Catatan:
+# - GUI desktop memakai tkinter (sudah termasuk di Python Windows).
+# - Telegram & WhatsApp memakai HTTP resmi (tidak perlu paket tambahan).
+# - Ollama tidak butuh paket tambahan (pakai HTTP lokal).

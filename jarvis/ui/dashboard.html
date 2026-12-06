@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NURA · Dashboard</title>
+<style>
+  :root {
+    --bg: #05080f;
+    --panel: #0b1220;
+    --panel-2: #0f1a2e;
+    --line: #1c2c47;
+    --accent: #22d3ee;
+    --accent-2: #38bdf8;
+    --text: #dbeafe;
+    --dim: #7c93b5;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --bad: #f87171;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(34,211,238,.12), transparent 60%),
+      radial-gradient(900px 500px at -10% 100%, rgba(56,189,248,.10), transparent 60%),
+      var(--bg);
+    color: var(--text);
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    height: 100vh;
+  }
+  aside {
+    border-right: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(11,18,32,.95), rgba(5,8,15,.95));
+    display: flex; flex-direction: column;
+    min-height: 0;
+  }
+  .brand {
+    padding: 20px 20px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand h1 {
+    margin: 0; font-size: 26px; letter-spacing: 6px;
+    color: var(--accent); text-shadow: 0 0 18px rgba(34,211,238,.35);
+  }
+  .brand p { margin: 4px 0 0; color: var(--dim); font-size: 12px; letter-spacing: 1px; }
+  .status { padding: 14px 20px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .status .row { display: flex; justify-content: space-between; padding: 3px 0; }
+  .status .k { color: var(--dim); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .dot.on { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .dot.off { background: var(--bad); }
+  .side-scroll { overflow-y: auto; padding: 12px 20px 20px; flex: 1; }
+  .side-scroll h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: var(--dim); margin: 18px 0 8px; }
+  .qbtn {
+    display: block; width: 100%; text-align: left; margin: 5px 0;
+    background: var(--panel); border: 1px solid var(--line); color: var(--text);
+    padding: 9px 11px; border-radius: 8px; cursor: pointer; font-size: 13px;
+    transition: .15s;
+  }
+  .qbtn:hover { border-color: var(--accent); color: var(--accent); }
+  main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .tabs {
+    display: flex; gap: 4px; padding: 12px 20px 0; border-bottom: 1px solid var(--line);
+  }
+  .tab {
+    padding: 8px 14px; border-radius: 8px 8px 0 0; cursor: pointer;
+    color: var(--dim); border: 1px solid transparent; border-bottom: none; font-size: 13px;
+  }
+  .tab.active { background: var(--panel); color: var(--accent); border-color: var(--line); }
+  .panes { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .pane { display: none; flex: 1; min-height: 0; flex-direction: column; }
+  .pane.active { display: flex; }
+  .chat-log {
+    flex: 1; overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .msg { max-width: 78%; padding: 12px 15px; border-radius: 14px; line-height: 1.5; font-size: 14px; white-space: pre-wrap; }
+  .msg.user { align-self: flex-end; background: linear-gradient(135deg, #0e7490, #0891b2); color: #ecfeff; }
+  .msg.bot { align-self: flex-start; background: var(--panel); border: 1px solid var(--line); }
+  .msg.bot .who { color: var(--accent); font-size: 11px; letter-spacing: 2px; display: block; margin-bottom: 5px; }
+  .msg.sys { align-self: center; color: var(--dim); font-size: 12px; }
+  .composer {
+    display: flex; gap: 10px; padding: 14px 20px 20px; border-top: 1px solid var(--line);
+  }
+  .composer input {
+    flex: 1; background: var(--panel); border: 1px solid var(--line); color: var(--text);
+    padding: 13px 15px; border-radius: 10px; font-size: 14px; outline: none;
+  }
+  .composer input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(34,211,238,.15); }
+  button.primary {
+    background: linear-gradient(135deg, #0891b2, #22d3ee); border: none; color: #012;
+    padding: 0 22px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px;
+  }
+  button.primary:disabled { opacity: .5; cursor: default; }
+  .list-wrap { overflow-y: auto; padding: 20px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; }
+  .card .title { font-size: 13px; color: var(--accent); margin-bottom: 4px; }
+  .card .meta { font-size: 12px; color: var(--dim); }
+  .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; border: 1px solid var(--line); color: var(--dim); margin: 2px 4px 2px 0; }
+  .skill-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .skill { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .skill .name { color: var(--ok); font-size: 13px; font-family: Consolas, monospace; }
+  .skill .desc { color: var(--dim); font-size: 12px; margin-top: 4px; }
+  .empty { color: var(--dim); font-size: 13px; padding: 10px 0; }
+  .topbar { display: flex; align-items: center; gap: 10px; padding: 10px 20px; border-bottom: 1px solid var(--line); }
+  .topbar .spacer { flex: 1; }
+  .pill { font-size: 11px; color: var(--dim); border: 1px solid var(--line); border-radius: 20px; padding: 4px 10px; }
+  .keyline { display: flex; gap: 8px; padding: 0 20px 10px; }
+  .keyline input { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 7px 10px; font-size: 12px; flex: 1; }
+  .tabs { overflow-x: auto; }
+  .settings { overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .settings .section {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .settings h3 {
+    margin: 0 0 12px; font-size: 11px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--accent);
+  }
+  .settings .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px 18px; }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field > label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--dim); }
+  .field input, .field select {
+    background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+    border-radius: 8px; padding: 10px 12px; font-size: 13px; outline: none; width: 100%;
+  }
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+  .field .hint, .hint { font-size: 11px; color: var(--dim); }
+  .switch { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); cursor: pointer; }
+  .switch input { width: 16px; height: 16px; accent-color: var(--accent); }
+  .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  button.ghost {
+    background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+    padding: 9px 16px; border-radius: 9px; cursor: pointer; font-size: 13px;
+  }
+  button.ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .range-row { display: flex; align-items: center; gap: 10px; }
+  .range-row input[type=range] { flex: 1; accent-color: var(--accent); padding: 0; }
+  .range-val { font-family: Consolas, monospace; color: var(--accent); font-size: 13px; min-width: 62px; text-align: right; }
+  .secret-row { display: flex; gap: 8px; align-items: center; }
+  .secret-row input { flex: 1; }
+  .clear-chk { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--dim); white-space: nowrap; cursor: pointer; }
+  .clear-chk input { width: 14px; height: 14px; accent-color: var(--bad); }
+  .banner {
+    font-size: 12px; color: var(--warn); border: 1px solid rgba(251,191,36,.35);
+    background: rgba(251,191,36,.06); border-radius: 8px; padding: 8px 12px; line-height: 1.5;
+  }
+  .warnline { font-size: 12px; color: var(--warn); margin-top: 6px; }
+  .toast {
+    position: fixed; right: 22px; bottom: 22px; max-width: 440px; z-index: 50;
+    background: var(--panel-2); border: 1px solid var(--ok); color: var(--text);
+    padding: 12px 16px; border-radius: 10px; font-size: 13px; line-height: 1.45;
+    opacity: 0; transform: translateY(10px); transition: .25s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.err { border-color: var(--bad); }
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    aside { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <h1>NURA</h1>
+      <p>PERSONAL AI · DASHBOARD</p>
+    </div>
+    <div class="status" id="status">
+      <div class="row"><span class="k">Otak</span><span id="st-provider">…</span></div>
+      <div class="row"><span class="k">Suara</span><span id="st-voice">…</span></div>
+      <div class="row"><span class="k">Memori</span><span id="st-memory">…</span></div>
+      <div class="row"><span class="k">Integrasi</span><span id="st-integrations">…</span></div>
+    </div>
+    <div class="side-scroll">
+      <h2>Perintah cepat</h2>
+      <button class="qbtn" data-cmd="status sistem">Status sistem</button>
+      <button class="qbtn" data-cmd="cuaca di Jakarta">Cuaca Jakarta</button>
+      <button class="qbtn" data-cmd="berita teknologi">Berita teknologi</button>
+      <button class="qbtn" data-cmd="daftar catatan">Catatan saya</button>
+      <button class="qbtn" data-cmd="daftar tugas">Tugas saya</button>
+      <button class="qbtn" data-cmd="daftar pengingat">Pengingat</button>
+      <button class="qbtn" data-cmd="audit keamanan">Audit keamanan</button>
+      <button class="qbtn" data-cmd="status rumah">Status rumah</button>
+      <h2>Integrasi</h2>
+      <div id="integ-list"></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <span class="pill" id="clock">--:--:--</span>
+      <span class="spacer"></span>
+      <span class="pill">API <span class="dot" id="api-dot"></span><span id="api-state">memeriksa…</span></span>
+    </div>
+    <div class="keyline" id="keyline" style="display:none">
+      <input id="api-key" placeholder="API key (jika diaktifkan)" />
+      <button class="primary" id="save-key" style="padding:6px 14px">Simpan</button>
+    </div>
+    <div class="tabs">
+      <div class="tab active" data-tab="chat">Chat</div>
+      <div class="tab" data-tab="notes">Catatan</div>
+      <div class="tab" data-tab="todos">Tugas</div>
+      <div class="tab" data-tab="reminders">Pengingat</div>
+      <div class="tab" data-tab="skills">Skill</div>
+      <div class="tab" data-tab="audio">Audio</div>
+      <div class="tab" data-tab="apikeys">API Key</div>
+    </div>
+
+    <div class="panes">
+      <section class="pane active" id="pane-chat">
+        <div class="chat-log" id="chat-log">
+          <div class="msg bot"><span class="who">NURA</span>Halo Bos. Saya siap. Tanya apa saja, atau pilih perintah cepat di samping.</div>
+        </div>
+        <form class="composer" id="form">
+          <input id="input" autocomplete="off" placeholder="Ketik pesan atau perintah…" />
+          <button class="primary" id="send" type="submit">Kirim</button>
+        </form>
+      </section>
+      <section class="pane" id="pane-notes"><div class="list-wrap" id="notes-list"></div></section>
+      <section class="pane" id="pane-todos"><div class="list-wrap" id="todos-list"></div></section>
+      <section class="pane" id="pane-reminders"><div class="list-wrap" id="reminders-list"></div></section>
+      <section class="pane" id="pane-skills"><div class="list-wrap" id="skills-list"></div></section>
+
+      <section class="pane" id="pane-audio">
+        <div class="settings">
+          <div class="actions">
+            <button class="ghost" data-back="chat">← Kembali ke Chat</button>
+          </div>
+          <div class="section">
+            <h3>Bahasa &amp; Suara</h3>
+            <div class="grid">
+              <div class="field">
+                <label for="a-language">Bahasa audio</label>
+                <select id="a-language"></select>
+                <span class="hint">Dipakai NURA untuk berbicara dan mengenali perintah suara.</span>
+              </div>
+              <div class="field">
+                <label for="a-voice">Voice TTS</label>
+                <select id="a-voice"></select>
+                <span class="hint">Edge TTS menyediakan 2 voice Indonesia (Ardi &amp; Gadis); bahasa lain punya lebih banyak pilihan.</span>
+              </div>
+              <div class="field">
+                <label for="a-engine">Mesin suara</label>
+                <select id="a-engine">
+                  <option value="auto">Auto (Edge → SAPI)</option>
+                  <option value="edge">Edge neural (butuh internet)</option>
+                  <option value="sapi">SAPI offline (Windows)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="a-rate">Kecepatan bicara</label>
+                <div class="range-row">
+                  <input id="a-rate" type="range" min="80" max="350" step="5" />
+                  <span class="range-val" id="a-rate-val">180 wpm</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="a-volume">Volume</label>
+                <div class="range-row">
+                  <input id="a-volume" type="range" min="0" max="200" step="5" />
+                  <span class="range-val" id="a-volume-val">100%</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="a-mic">Mikrofon (opsional)</label>
+                <input id="a-mic" placeholder="kosong = default Windows" />
+                <span class="hint">Isi index atau potongan nama perangkat mikrofon.</span>
+              </div>
+              <div class="field">
+                <label for="a-wake">Kata kunci (wake word)</label>
+                <input id="a-wake" placeholder="nura" />
+              </div>
+            </div>
+            <div class="grid" style="margin-top:14px">
+              <label class="switch"><input type="checkbox" id="a-tts" /> Suara NURA (TTS)</label>
+              <label class="switch"><input type="checkbox" id="a-stt" /> Mikrofon / STT</label>
+              <label class="switch"><input type="checkbox" id="a-wake-req" /> Wajib sebut kata kunci</label>
+            </div>
+          </div>
+          <div class="section">
+            <h3>Status suara</h3>
+            <div id="a-status" class="hint">…</div>
+          </div>
+          <div class="actions">
+            <button class="primary" id="a-save" style="padding:10px 20px">Simpan</button>
+            <button class="ghost" id="a-test">Tes suara</button>
+            <button class="ghost" id="a-reload">Muat ulang</button>
+            <span class="hint">Perubahan langsung dipakai tanpa restart.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="pane" id="pane-apikeys">
+        <div class="settings">
+          <div class="actions">
+            <button class="ghost" data-back="chat">← Kembali ke Chat</button>
+          </div>
+
+          <div class="banner">
+            Nilai rahasia yang sudah tersimpan tidak ditampilkan. Kosongkan kolom = tidak
+            diubah; centang <b>hapus</b> untuk menghapus nilai tersimpan.
+          </div>
+
+          <div class="section">
+            <h3>Otak LLM · OpenAI-compatible</h3>
+            <div class="grid">
+              <div class="field">
+                <label for="k-preset">Preset penyedia</label>
+                <select id="k-preset"></select>
+                <span class="hint" id="k-preset-note">Pilih preset untuk mengisi Base URL dan model.</span>
+              </div>
+              <div class="field">
+                <label for="k-llm-provider">Mode provider</label>
+                <select id="k-llm-provider">
+                  <option value="auto">Auto (deteksi otomatis)</option>
+                  <option value="openai">OpenAI-compatible</option>
+                  <option value="ollama">Ollama lokal</option>
+                  <option value="offline">Offline</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="k-llm-base">Base URL</label>
+                <input id="k-llm-base" list="k-base-list" placeholder="https://api.groq.com/openai/v1" />
+                <datalist id="k-base-list"></datalist>
+              </div>
+              <div class="field">
+                <label for="k-llm-model">Model</label>
+                <select id="k-llm-model"></select>
+                <input id="k-llm-model-custom" placeholder="nama model manual" style="display:none;margin-top:6px" />
+                <span class="hint" id="k-model-hint"></span>
+              </div>
+              <div class="field">
+                <label for="k-llm-key">API Key LLM</label>
+                <div class="secret-row">
+                  <input id="k-llm-key" type="password" autocomplete="new-password"
+                         placeholder="kosong = tidak diubah" />
+                  <label class="clear-chk"><input type="checkbox" id="k-llm-key-clear" /> hapus</label>
+                </div>
+                <span class="hint" id="k-llm-key-hint"></span>
+              </div>
+              <div class="field">
+                <label for="k-llm-temp">Temperature</label>
+                <input id="k-llm-temp" type="number" min="0" max="2" step="0.1" />
+              </div>
+              <div class="field">
+                <label for="k-ollama-url">Ollama Base URL</label>
+                <input id="k-ollama-url" placeholder="http://localhost:11434" />
+              </div>
+              <div class="field">
+                <label for="k-ollama-model">Ollama Model</label>
+                <input id="k-ollama-model" list="k-model-list" placeholder="llama3.1" />
+                <datalist id="k-model-list"></datalist>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3>Telegram</h3>
+            <div class="grid">
+              <div class="field">
+                <label for="k-tg-token">Bot token</label>
+                <div class="secret-row">
+                  <input id="k-tg-token" type="password" autocomplete="new-password"
+                         placeholder="kosong = tidak diubah" />
+                  <label class="clear-chk"><input type="checkbox" id="k-tg-token-clear" /> hapus</label>
+                </div>
+                <span class="hint" id="k-tg-token-hint"></span>
+              </div>
+              <div class="field">
+                <label for="k-tg-chats">Allowed chat IDs</label>
+                <input id="k-tg-chats" placeholder="123456789, 987654321" />
+                <span class="hint">Pisahkan dengan koma. Kosong = semua chat diizinkan.</span>
+              </div>
+            </div>
+            <div class="grid" style="margin-top:12px">
+              <label class="switch"><input type="checkbox" id="k-tg-enabled" /> Aktifkan Telegram</label>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3>WhatsApp Cloud API</h3>
+            <div class="grid">
+              <div class="field">
+                <label for="k-wa-token">Access token</label>
+                <div class="secret-row">
+                  <input id="k-wa-token" type="password" autocomplete="new-password"
+                         placeholder="kosong = tidak diubah" />
+                  <label class="clear-chk"><input type="checkbox" id="k-wa-token-clear" /> hapus</label>
+                </div>
+                <span class="hint" id="k-wa-token-hint"></span>
+              </div>
+              <div class="field">
+                <label for="k-wa-phone">Phone number ID</label>
+                <input id="k-wa-phone" placeholder="1234567890" />
+              </div>
+              <div class="field">
+                <label for="k-wa-verify">Verify token</label>
+                <input id="k-wa-verify" placeholder="nura-verify" />
+              </div>
+              <div class="field">
+                <label for="k-wa-secret">App secret (opsional)</label>
+                <div class="secret-row">
+                  <input id="k-wa-secret" type="password" autocomplete="new-password"
+                         placeholder="kosong = tidak diubah" />
+                  <label class="clear-chk"><input type="checkbox" id="k-wa-secret-clear" /> hapus</label>
+                </div>
+                <span class="hint" id="k-wa-secret-hint"></span>
+              </div>
+              <div class="field">
+                <label for="k-wa-numbers">Allowed numbers</label>
+                <input id="k-wa-numbers" placeholder="6281234567890, 6289876543210" />
+                <span class="hint">Pisahkan dengan koma.</span>
+              </div>
+            </div>
+            <div class="grid" style="margin-top:12px">
+              <label class="switch"><input type="checkbox" id="k-wa-enabled" /> Aktifkan WhatsApp</label>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3>Home Assistant</h3>
+            <div class="grid">
+              <div class="field">
+                <label for="k-ha-url">Base URL</label>
+                <input id="k-ha-url" placeholder="http://homeassistant.local:8123" />
+              </div>
+              <div class="field">
+                <label for="k-ha-token">Long-lived access token</label>
+                <div class="secret-row">
+                  <input id="k-ha-token" type="password" autocomplete="new-password"
+                         placeholder="kosong = tidak diubah" />
+                  <label class="clear-chk"><input type="checkbox" id="k-ha-token-clear" /> hapus</label>
+                </div>
+                <span class="hint" id="k-ha-token-hint"></span>
+              </div>
+            </div>
+            <div class="grid" style="margin-top:12px">
+              <label class="switch"><input type="checkbox" id="k-ha-enabled" /> Aktifkan Home Assistant</label>
+              <label class="switch"><input type="checkbox" id="k-ha-lock" /> Izinkan kontrol kunci</label>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3>Server API NURA</h3>
+            <div class="grid">
+              <div class="field">
+                <label for="k-api-host">Host</label>
+                <input id="k-api-host" placeholder="127.0.0.1" />
+              </div>
+              <div class="field">
+                <label for="k-api-port">Port</label>
+                <input id="k-api-port" type="number" min="1" max="65535" />
+              </div>
+              <div class="field">
+                <label for="k-api-key">API key server</label>
+                <div class="secret-row">
+                  <input id="k-api-key" type="password" autocomplete="new-password"
+                         placeholder="kosong = tidak diubah" />
+                  <label class="clear-chk"><input type="checkbox" id="k-api-key-clear" /> hapus</label>
+                </div>
+                <span class="hint" id="k-api-key-hint"></span>
+              </div>
+            </div>
+            <div class="grid" style="margin-top:12px">
+              <label class="switch"><input type="checkbox" id="k-api-cors" /> Izinkan CORS</label>
+            </div>
+            <div class="warnline">Perubahan host/port baru aktif setelah aplikasi di-restart.</div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" id="k-save" style="padding:10px 20px">Simpan semua</button>
+            <button class="ghost" id="k-test">Tes LLM</button>
+            <button class="ghost" id="k-reload">Muat ulang</button>
+            <span class="hint" id="k-status">Semua nilai disimpan ke .env lokal.</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const apiKey = () => localStorage.getItem("nura-api-key") || "";
+
+async function api(path, opts = {}) {
+  const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
+  const key = apiKey();
+  if (key) headers["X-API-Key"] = key;
+  const res = await fetch(path, Object.assign({}, opts, { headers }));
+  if (res.status === 401) {
+    $("#keyline").style.display = "flex";
+    throw new Error("API key diperlukan");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || data.error || ("HTTP " + res.status));
+  return data;
+}
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+function addMsg(role, text) {
+  const div = document.createElement("div");
+  div.className = "msg " + role;
+  if (role === "bot") div.innerHTML = '<span class="who">NURA</span>' + esc(text);
+  else div.textContent = text;
+  $("#chat-log").appendChild(div);
+  $("#chat-log").scrollTop = $("#chat-log").scrollHeight;
+}
+
+async function send(text) {
+  text = (text || "").trim();
+  if (!text) return;
+  addMsg("user", text);
+  $("#input").value = "";
+  $("#send").disabled = true;
+  try {
+    const data = await api("/api/chat", { method: "POST", body: JSON.stringify({ text }) });
+    addMsg("bot", data.reply);
+  } catch (e) {
+    addMsg("sys", "Gagal: " + e.message);
+  } finally {
+    $("#send").disabled = false;
+    $("#input").focus();
+  }
+}
+
+function renderStatus(st) {
+  $("#st-provider").textContent = st.provider || "?";
+  $("#st-voice").textContent = st.voice === "on" ? "aktif" : "nonaktif";
+  $("#st-memory").textContent = st.memory || "?";
+  const integ = st.integrations || {};
+  const parts = [];
+  for (const [k, v] of Object.entries(integ)) {
+    parts.push(`<span class="dot ${v ? "on" : "off"}"></span>${k}`);
+  }
+  $("#st-integrations").innerHTML = parts.join(" ") || "-";
+  $("#api-dot").className = "dot on";
+  $("#api-state").textContent = "terhubung";
+  const list = document.getElementById("integ-list");
+  if (list) {
+    list.innerHTML = Object.entries(integ).map(([k, v]) =>
+      `<span class="badge">${v ? "●" : "○"} ${esc(k)}</span>`).join("");
+  }
+}
+
+async function loadStatus() {
+  try {
+    const data = await api("/api/status");
+    renderStatus(data.status);
+  } catch (e) {
+    $("#api-dot").className = "dot off";
+    $("#api-state").textContent = e.message;
+  }
+}
+
+async function loadData() {
+  try {
+    const data = await api("/api/data");
+    renderNotes(data.notes);
+    renderTodos(data.todos);
+    renderReminders(data.reminders);
+  } catch (e) { /* status sudah menampilkan error */ }
+}
+
+function renderNotes(notes) {
+  const el = $("#notes-list");
+  if (!notes || !notes.length) { el.innerHTML = '<div class="empty">Belum ada catatan.</div>'; return; }
+  el.innerHTML = notes.map(n => `<div class="card"><div class="title">#${n.id} · ${esc(n.text)}</div>
+    <div class="meta">${esc(n.created || "")}</div></div>`).join("");
+}
+
+function renderTodos(todos) {
+  const el = $("#todos-list");
+  if (!todos || !todos.length) { el.innerHTML = '<div class="empty">Belum ada tugas.</div>'; return; }
+  el.innerHTML = todos.map(t => `<div class="card"><div class="title">${t.done ? "✔" : "○"} #${t.id} · ${esc(t.text)}</div>
+    <div class="meta">${t.done ? "selesai" : "belum selesai"} · ${esc(t.created || "")}</div></div>`).join("");
+}
+
+function renderReminders(rem) {
+  const el = $("#reminders-list");
+  if (!rem || !rem.length) { el.innerHTML = '<div class="empty">Belum ada pengingat.</div>'; return; }
+  el.innerHTML = rem.map(r => `<div class="card"><div class="title">#${r.id} · ${esc(r.text)}</div>
+    <div class="meta">${esc(r.when || r.due || "")}</div></div>`).join("");
+}
+
+async function loadSkills() {
+  try {
+    const data = await api("/api/skills");
+    const el = $("#skills-list");
+    const html = [];
+    for (const [cat, skills] of Object.entries(data.categories)) {
+      html.push(`<h2 style="color:var(--accent);font-size:13px;letter-spacing:2px;margin:16px 0 8px">${esc(cat.toUpperCase())}</h2>`);
+      html.push('<div class="skill-grid">' + skills.map(s => `<div class="skill">
+        <div class="name">${esc(s.name)}${s.dangerous ? " ⚠" : ""}</div>
+        <div class="desc">${esc(s.description)}</div></div>`).join("") + "</div>");
+    }
+    el.innerHTML = html.join("");
+  } catch (e) { $("#skills-list").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+
+// ---------------------------------------------------------------
+// Pengaturan: Bahasa Audio
+// ---------------------------------------------------------------
+let SETTINGS = null;
+
+function toast(text, isErr) {
+  const el = $("#toast");
+  el.textContent = text;
+  el.className = "toast show" + (isErr ? " err" : "");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.className = "toast"; }, 4600);
+}
+
+function fillVoiceOptions(lang, current) {
+  const list = (SETTINGS && SETTINGS.voices && SETTINGS.voices[lang]) || [];
+  const input = $("#a-voice");
+  const keep = (current || "").trim();
+  input.innerHTML = list.map(v =>
+    `<option value="${esc(v.id)}">${esc(v.label)}</option>`).join("");
+  if (keep && !list.some(v => v.id === keep)) {
+    input.insertAdjacentHTML("beforeend",
+      `<option value="${esc(keep)}">${esc(keep)} (custom)</option>`);
+  }
+  input.value = keep || (list[0] ? list[0].id : "");
+}
+
+function renderAudioStatus() {
+  if (!SETTINGS) return;
+  const s = SETTINGS.audio || {};
+  const status = s.status || {};
+  const bits = [
+    "Mesin: " + esc(status.label || status.engine || "-"),
+    "Voice: " + esc(status.voice || "-"),
+    "Bahasa: " + esc(status.lang || s.language || "-"),
+  ];
+  if (status.warning) {
+    bits.push(`<span style="color:var(--warn)">${esc(status.warning)}</span>`);
+  }
+  $("#a-status").innerHTML = bits.join(" · ");
+}
+
+async function loadSettings() {
+  try {
+    const data = await api("/api/settings");
+    const s = data.settings;
+    SETTINGS = s;
+
+    const sel = $("#a-language");
+    sel.innerHTML = (s.languages || []).map(l =>
+      `<option value="${esc(l.code)}">${esc(l.label)} (${esc(l.code)})</option>`).join("");
+    sel.value = s.audio.language;
+    fillVoiceOptions(s.audio.language, s.audio.tts_voice);
+    $("#a-engine").value = s.audio.tts_engine || "auto";
+    $("#a-rate").value = s.audio.tts_rate;
+    $("#a-rate-val").textContent = s.audio.tts_rate + " wpm";
+    $("#a-volume").value = Math.round((s.audio.tts_volume || 0) * 100);
+    $("#a-volume-val").textContent = Math.round((s.audio.tts_volume || 0) * 100) + "%";
+    $("#a-tts").checked = !!s.audio.tts_enabled;
+    $("#a-stt").checked = !!s.audio.stt_enabled;
+    $("#a-wake-req").checked = !!s.audio.require_wake_word;
+    $("#a-wake").value = s.audio.wake_word || "";
+    $("#a-mic").value = s.audio.input_device || "";
+    renderAudioStatus();
+  } catch (e) {
+    toast("Gagal memuat pengaturan: " + e.message, true);
+  }
+}
+
+async function saveAudio() {
+  const body = {
+    language: $("#a-language").value,
+    tts_voice: $("#a-voice").value.trim(),
+    tts_engine: $("#a-engine").value,
+    tts_rate: Number($("#a-rate").value),
+    tts_volume: Number($("#a-volume").value) / 100,
+    tts_enabled: $("#a-tts").checked,
+    stt_enabled: $("#a-stt").checked,
+    wake_word: $("#a-wake").value.trim(),
+    require_wake_word: $("#a-wake-req").checked,
+    input_device: $("#a-mic").value.trim(),
+  };
+  body.voice_enabled = body.tts_enabled || body.stt_enabled;
+  const btn = $("#a-save");
+  btn.disabled = true;
+  try {
+    const r = await api("/api/settings/audio", {
+      method: "POST", body: JSON.stringify(body),
+    });
+    SETTINGS = r.settings;
+    renderAudioStatus();
+    loadStatus();
+    toast("Pengaturan audio tersimpan dan langsung aktif.");
+  } catch (e) {
+    toast("Gagal menyimpan audio: " + e.message, true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+$("#a-language").onchange = () => fillVoiceOptions($("#a-language").value, "");
+$("#a-rate").oninput = () => { $("#a-rate-val").textContent = $("#a-rate").value + " wpm"; };
+$("#a-volume").oninput = () => { $("#a-volume-val").textContent = $("#a-volume").value + "%"; };
+$("#a-save").onclick = saveAudio;
+$("#a-reload").onclick = loadSettings;
+$("#a-test").onclick = async () => {
+  try {
+    await api("/api/settings/audio/test", {
+      method: "POST",
+      body: JSON.stringify({ text: "Halo Bos, ini contoh suara NURA." }),
+    });
+    toast("Memutar contoh suara…");
+  } catch (e) { toast(e.message, true); }
+};
+
+// ---------------------------------------------------------------
+// Pengaturan: Semua API Key
+// ---------------------------------------------------------------
+const SECRET_FIELDS = [
+  ["k-llm-key", "k-llm-key-clear", "k-llm-key-hint"],
+  ["k-tg-token", "k-tg-token-clear", "k-tg-token-hint"],
+  ["k-wa-token", "k-wa-token-clear", "k-wa-token-hint"],
+  ["k-wa-secret", "k-wa-secret-clear", "k-wa-secret-hint"],
+  ["k-ha-token", "k-ha-token-clear", "k-ha-token-hint"],
+  ["k-api-key", "k-api-key-clear", "k-api-key-hint"],
+];
+
+function secretHint(el, value) {
+  if (!el) return;
+  el.textContent = value && value.set ? "Tersimpan: " + value.hint : "Belum diisi.";
+}
+
+function secretPayload(inputId, clearId) {
+  if ($("#" + clearId).checked) return "__CLEAR__";
+  const v = $("#" + inputId).value.trim();
+  return v ? v : undefined;
+}
+
+function resetSecrets(settings) {
+  SECRET_FIELDS.forEach(([input, clear]) => {
+    $("#" + input).value = "";
+    $("#" + clear).checked = false;
+  });
+  const llm = settings.llm || {};
+  const tg = settings.telegram || {};
+  const wa = settings.whatsapp || {};
+  const ha = settings.homeassistant || {};
+  const ap = settings.api || {};
+  secretHint($("#k-llm-key-hint"), llm.api_key);
+  secretHint($("#k-tg-token-hint"), tg.bot_token);
+  secretHint($("#k-wa-token-hint"), wa.access_token);
+  secretHint($("#k-wa-secret-hint"), wa.app_secret);
+  secretHint($("#k-ha-token-hint"), ha.token);
+  secretHint($("#k-api-key-hint"), ap.api_key);
+}
+
+function fillKeyModels(models) {
+  $("#k-model-list").innerHTML = models.map(m => `<option value="${esc(m)}"></option>`).join("");
+}
+
+function allKeyModels(presets) {
+  const out = [];
+  (presets || []).forEach(p => (p.models || []).forEach(m => {
+    if (!out.includes(m)) out.push(m);
+  }));
+  return out;
+}
+
+function findPresetByBase(base) {
+  const norm = (base || "").trim().replace(/\/+$/, "");
+  if (!norm) return null;
+  const presets = (SETTINGS && SETTINGS.llm_presets) || [];
+  return presets.find(p => {
+    const b = (p.base_url || "").trim().replace(/\/+$/, "");
+    if (!b) return false;
+    if (b === norm) return true;
+    const prefix = b.split("{")[0].replace(/\/+$/, "");
+    return prefix && norm.startsWith(prefix);
+  }) || null;
+}
+
+function modelPresetMap() {
+  const map = {};
+  ((SETTINGS && SETTINGS.llm_presets) || []).forEach(p => {
+    (p.models || []).forEach(m => { if (!map[m]) map[m] = p; });
+  });
+  return map;
+}
+
+function updateModelHint() {
+  const hint = $("#k-model-hint");
+  if (!hint) return;
+  const presetLabel = $("#k-preset").value;
+  const p = presetLabel ? ((SETTINGS && SETTINGS.llm_presets) || []).find(x => x.label === presetLabel) : null;
+  if (p) {
+    const models = p.models || [];
+    hint.textContent = models.length
+      ? `${models.length} model tersedia untuk ${p.label}.`
+      : "Masukkan Base URL dan nama model secara manual.";
+  } else {
+    const total = ((SETTINGS && SETTINGS.llm_presets) || [])
+      .reduce((acc, p) => acc + (p.models || []).length, 0);
+    hint.textContent = `${total} model dari semua penyedia ditampilkan.`;
+  }
+}
+
+function setModelChoices(presetLabel, current) {
+  const presets = (SETTINGS && SETTINGS.llm_presets) || [];
+  const matched = presets.find(p => p.label === presetLabel) || null;
+  const sel = $("#k-llm-model");
+  let html = "";
+  if (matched) {
+    html = (matched.models || []).map(m =>
+      `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+  } else {
+    presets.forEach(p => {
+      const models = p.models || [];
+      if (!models.length) return;
+      html += `<optgroup label="${esc(p.label)}">` +
+        models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("") +
+        `</optgroup>`;
+    });
+  }
+  html += `<option value="__custom__">Lainnya (isi manual)…</option>`;
+  sel.innerHTML = html;
+
+  const cur = (current || "").trim();
+  const values = [...sel.options].map(o => o.value);
+  const custom = $("#k-llm-model-custom");
+  if (cur && values.includes(cur)) {
+    sel.value = cur;
+    custom.style.display = "none";
+    custom.value = "";
+  } else if (cur) {
+    sel.value = "__custom__";
+    custom.value = cur;
+    custom.style.display = "";
+  } else {
+    const first = values.find(v => v !== "__custom__");
+    if (first) {
+      sel.value = first;
+      custom.style.display = "none";
+      custom.value = "";
+    } else {
+      sel.value = "__custom__";
+      custom.style.display = "";
+    }
+  }
+  updateModelHint();
+}
+
+function currentModel() {
+  const sel = $("#k-llm-model");
+  if (!sel) return "";
+  if (sel.value === "__custom__") return $("#k-llm-model-custom").value.trim();
+  return (sel.value || "").trim();
+}
+
+function applyKeyPreset(label) {
+  const presets = (SETTINGS && SETTINGS.llm_presets) || [];
+  const p = presets.find(x => x.label === label);
+  if (!p) {
+    setModelChoices("", currentModel());
+    $("#k-preset-note").textContent =
+      "Pilih model dari daftar semua penyedia, atau isi manual.";
+    return;
+  }
+  $("#k-llm-base").value = p.base_url || "";
+  $("#k-llm-provider").value = p.mode === "ollama" ? "ollama" : "openai";
+  setModelChoices(p.label, "");
+  $("#k-preset-note").textContent = p.note || "";
+}
+
+async function loadKeys() {
+  try {
+    const data = await api("/api/settings");
+    const s = data.settings;
+    SETTINGS = s;
+    const presets = s.llm_presets || [];
+    const customPreset = presets.find(p => p.id === "custom");
+    const customLabel = customPreset ? customPreset.label : "";
+    const llm = s.llm || {};
+
+    $("#k-preset").innerHTML =
+      presets.map(p => `<option value="${esc(p.label)}">${esc(p.label)}</option>`).join("");
+    $("#k-base-list").innerHTML = presets.filter(p => p.base_url)
+      .map(p => `<option value="${esc(p.base_url)}"></option>`).join("");
+    fillKeyModels(allKeyModels(presets));
+
+    $("#k-llm-provider").value = llm.provider || "auto";
+    $("#k-llm-base").value = llm.base_url || "";
+    $("#k-llm-temp").value = llm.temperature != null ? llm.temperature : 0.7;
+    $("#k-ollama-url").value = llm.ollama_base_url || "";
+    $("#k-ollama-model").value = llm.ollama_model || "";
+
+    const match = findPresetByBase(llm.base_url);
+    $("#k-preset").value = match ? match.label : customLabel;
+    $("#k-preset-note").textContent = match ? (match.note || "") :
+      "Pilih preset untuk mengisi Base URL dan model, atau isi manual.";
+    setModelChoices(match ? match.label : customLabel, llm.model || "");
+
+    const tg = s.telegram || {};
+    $("#k-tg-enabled").checked = !!tg.enabled;
+    $("#k-tg-chats").value = tg.allowed_chat_ids || "";
+
+    const wa = s.whatsapp || {};
+    $("#k-wa-enabled").checked = !!wa.enabled;
+    $("#k-wa-phone").value = wa.phone_number_id || "";
+    $("#k-wa-verify").value = wa.verify_token || "";
+    $("#k-wa-numbers").value = wa.allowed_numbers || "";
+
+    const ha = s.homeassistant || {};
+    $("#k-ha-enabled").checked = !!ha.enabled;
+    $("#k-ha-url").value = ha.base_url || "";
+    $("#k-ha-lock").checked = !!ha.allow_lock_control;
+
+    const ap = s.api || {};
+    $("#k-api-host").value = ap.host || "";
+    $("#k-api-port").value = ap.port || 8765;
+    $("#k-api-cors").checked = !!ap.allow_cors;
+
+    resetSecrets(s);
+    $("#k-status").textContent = "Dimuat dari " + (s.env_file || ".env") + ".";
+  } catch (e) {
+    toast("Gagal memuat API key: " + e.message, true);
+  }
+}
+
+async function saveKeys() {
+  const llm = {
+    provider: $("#k-llm-provider").value,
+    base_url: $("#k-llm-base").value.trim(),
+    model: currentModel(),
+    temperature: Number($("#k-llm-temp").value || 0.7),
+    ollama_base_url: $("#k-ollama-url").value.trim(),
+    ollama_model: $("#k-ollama-model").value.trim(),
+  };
+  if (llm.base_url.includes("{account_id}")) {
+    toast("Ganti {account_id} dengan Account ID Cloudflare.", true);
+    return;
+  }
+  const body = {
+    llm,
+    telegram: {
+      enabled: $("#k-tg-enabled").checked,
+      allowed_chat_ids: $("#k-tg-chats").value.trim(),
+    },
+    whatsapp: {
+      enabled: $("#k-wa-enabled").checked,
+      phone_number_id: $("#k-wa-phone").value.trim(),
+      verify_token: $("#k-wa-verify").value.trim(),
+      allowed_numbers: $("#k-wa-numbers").value.trim(),
+    },
+    homeassistant: {
+      enabled: $("#k-ha-enabled").checked,
+      base_url: $("#k-ha-url").value.trim(),
+      allow_lock_control: $("#k-ha-lock").checked,
+    },
+    api: {
+      host: $("#k-api-host").value.trim(),
+      port: Number($("#k-api-port").value || 8765),
+      allow_cors: $("#k-api-cors").checked,
+    },
+  };
+  const llmKey = secretPayload("k-llm-key", "k-llm-key-clear");
+  if (llmKey !== undefined) body.llm.api_key = llmKey;
+  const tgToken = secretPayload("k-tg-token", "k-tg-token-clear");
+  if (tgToken !== undefined) body.telegram.bot_token = tgToken;
+  const waToken = secretPayload("k-wa-token", "k-wa-token-clear");
+  if (waToken !== undefined) body.whatsapp.access_token = waToken;
+  const waSecret = secretPayload("k-wa-secret", "k-wa-secret-clear");
+  if (waSecret !== undefined) body.whatsapp.app_secret = waSecret;
+  const haToken = secretPayload("k-ha-token", "k-ha-token-clear");
+  if (haToken !== undefined) body.homeassistant.token = haToken;
+  const apiSrvKey = secretPayload("k-api-key", "k-api-key-clear");
+  if (apiSrvKey !== undefined) body.api.api_key = apiSrvKey;
+
+  const btn = $("#k-save");
+  btn.disabled = true;
+  try {
+    const r = await api("/api/settings/keys", {
+      method: "POST", body: JSON.stringify(body),
+    });
+    SETTINGS = r.settings;
+    resetSecrets(r.settings);
+    toast(r.restart_required
+      ? "Tersimpan. Restart aplikasi agar host/port API baru aktif."
+      : "Semua API key tersimpan dan langsung dipakai.");
+    loadStatus();
+  } catch (e) {
+    toast("Gagal menyimpan API key: " + e.message, true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function testKeys() {
+  const body = {
+    provider: $("#k-llm-provider").value,
+    base_url: $("#k-llm-base").value.trim(),
+    model: currentModel(),
+    ollama_base_url: $("#k-ollama-url").value.trim(),
+    ollama_model: $("#k-ollama-model").value.trim(),
+  };
+  const key = secretPayload("k-llm-key", "k-llm-key-clear");
+  if (key && key !== "__CLEAR__") body.api_key = key;
+  try {
+    const r = await api("/api/settings/llm/test", {
+      method: "POST", body: JSON.stringify(body),
+    });
+    const msg = r.message || (r.ok ? "Koneksi berhasil." : (r.error || "Gagal."));
+    toast(msg, r.ok === false);
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+$("#k-preset").onchange = () => applyKeyPreset($("#k-preset").value);
+$("#k-llm-base").onchange = () => {
+  const p = findPresetByBase($("#k-llm-base").value);
+  if (p) {
+    $("#k-preset").value = p.label;
+    applyKeyPreset(p.label);
+  } else {
+    const customPreset = ((SETTINGS && SETTINGS.llm_presets) || [])
+      .find(p => p.id === "custom");
+    const customLabel = customPreset ? customPreset.label : "";
+    $("#k-preset").value = customLabel;
+    setModelChoices(customLabel, currentModel());
+    $("#k-preset-note").textContent = "Base URL manual. Semua model ditampilkan.";
+  }
+};
+$("#k-llm-model").onchange = () => {
+  const custom = $("#k-llm-model").value === "__custom__";
+  $("#k-llm-model-custom").style.display = custom ? "" : "none";
+  if (custom) {
+    $("#k-llm-model-custom").focus();
+    return;
+  }
+  const map = modelPresetMap();
+  const p = map[$("#k-llm-model").value];
+  if (p) {
+    const curBase = $("#k-llm-base").value.trim().replace(/\/+$/, "");
+    const pBase = (p.base_url || "").trim().replace(/\/+$/, "");
+    if (pBase && curBase !== pBase) {
+      $("#k-llm-base").value = p.base_url || "";
+      $("#k-llm-provider").value = p.mode === "ollama" ? "ollama" : "openai";
+      $("#k-preset").value = p.label;
+      $("#k-preset-note").textContent = p.note || "";
+    }
+  }
+  updateModelHint();
+};
+$("#k-llm-model-custom").oninput = () => updateModelHint();
+$("#k-save").onclick = saveKeys;
+$("#k-test").onclick = testKeys;
+$("#k-reload").onclick = loadKeys;
+
+document.querySelectorAll("[data-back]").forEach(btn => {
+  btn.onclick = () => {
+    const tab = document.querySelector(`.tab[data-tab="${btn.dataset.back}"]`);
+    if (tab) tab.click();
+    if (location.hash) history.replaceState(null, "", location.pathname);
+  };
+});
+
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
+    tab.classList.add("active");
+    $("#pane-" + tab.dataset.tab).classList.add("active");
+    if (tab.dataset.tab === "skills") loadSkills();
+    else if (tab.dataset.tab === "audio") loadSettings();
+    else if (tab.dataset.tab === "apikeys") loadKeys();
+    else if (tab.dataset.tab !== "chat") loadData();
+  };
+});
+
+document.querySelectorAll(".qbtn").forEach(btn => {
+  btn.onclick = () => send(btn.dataset.cmd);
+});
+
+function openFromHash() {
+  const h = (location.hash || "").toLowerCase().replace("#", "");
+  const target = (h === "audio" || h === "pengaturan" || h === "settings") ? "audio"
+    : (h === "apikey" || h === "apikeys" || h === "api-key") ? "apikeys" : "";
+  if (!target) return;
+  const tab = document.querySelector(`.tab[data-tab="${target}"]`);
+  if (tab) tab.click();
+}
+window.addEventListener("hashchange", openFromHash);
+openFromHash();
+
+$("#form").onsubmit = (e) => { e.preventDefault(); send($("#input").value); };
+$("#save-key").onclick = () => {
+  localStorage.setItem("nura-api-key", $("#api-key").value.trim());
+  $("#keyline").style.display = "none";
+  loadStatus(); loadData();
+};
+
+function tick() {
+  $("#clock").textContent = new Date().toLocaleTimeString("id-ID");
+}
+setInterval(tick, 1000); tick();
+
+loadStatus();
+loadData();
+setInterval(loadStatus, 15000);
+</script>
+</body>
+</html>

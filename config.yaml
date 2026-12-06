@@ -1,0 +1,139 @@
+# =========================================================
+#  NURA - Konfigurasi Utama
+#  Semua pengaturan bisa diubah di sini.
+#  Nilai rahasia (API key) sebaiknya di file .env
+# =========================================================
+
+assistant:
+  name: NURA
+  user_name: Bos
+  language: id-ID
+  # Kepribadian yang dikirim ke LLM
+  personality: >-
+    Sopan, tenang, cerdas, efisien, dan sedikit humor kering seperti JARVIS.
+    Selalu jujur jika tidak tahu. Jangan bertele-tele.
+
+llm:
+  # auto | openai | ollama | offline
+  # auto  = pakai OpenAI jika ada API key, lalu Ollama, terakhir mode offline
+  # offline = tanpa internet/LLM, pakai mesin aturan bawaan
+  provider: auto
+  model: gpt-4o-mini
+  base_url: https://api.openai.com/v1
+  api_key: ""            # lebih aman isi OPENAI_API_KEY di .env
+  temperature: 0.6
+  max_tool_rounds: 6
+  timeout: 60
+  history_messages: 16
+
+ollama:
+  base_url: http://localhost:11434
+  model: llama3.1
+
+voice:
+  enabled: true
+  tts_enabled: true
+  stt_enabled: true
+  tts_rate: 180          # kecepatan bicara (kata/menit)
+  tts_volume: 1.0
+  # auto = neural Indonesia lewat edge-tts (butuh internet), lalu SAPI offline
+  # edge = paksa neural (butuh internet + ffmpeg)
+  # sapi = paksa offline (voice Windows; pasang bahasa Indonesia agar natural)
+  tts_engine: auto
+  tts_voice: id-ID-GadisNeural    # id-ID-ArdiNeural untuk suara pria
+  language: id-ID
+  wake_word: nura
+  require_wake_word: false
+  # Kosongkan untuk memakai mikrofon default Windows.
+  # Bisa diisi index (contoh: 1) atau potongan nama (contoh: "High Definition").
+  input_device: ""
+  listen_timeout: 8.0    # detik menunggu suara
+  silence_threshold: 0.014
+  silence_duration: 0.65
+  max_utterance: 20.0
+
+security:
+  # Minta konfirmasi sebelum aksi berbahaya (shutdown, tutup app, tulis file, dll)
+  confirm_destructive: true
+  # Izinkan perintah shell bebas? (TIDAK disarankan)
+  allow_shell: false
+  workspace: .
+  allowed_apps:
+    - notepad
+    - notepad++
+    - calc
+    - mspaint
+    - explorer
+    - cmd
+    - powershell
+    - wt
+    - code
+    - chrome
+    - msedge
+    - firefox
+    - spotify
+    - word
+    - excel
+    - powerpnt
+    - taskmgr
+    - control
+    - vlc
+    - discord
+    - steam
+    - telegram
+    - whatsapp
+  # Pola yang selalu diblokir
+  blocked_commands:
+    - "rm -rf /"
+    - "del /f /s /q c:\\"
+    - "format c:"
+    - "rd /s /q c:\\"
+    - "Remove-Item -Recurse -Force C:\\"
+    - "bcdedit"
+    - "diskpart"
+    - "cipher /w"
+    - "vssadmin delete"
+    - "reg delete HKLM"
+    - "net user"
+    - "netsh advfirewall set"
+
+paths:
+  data_dir: data
+  memory_file: data/memory.json
+  screenshots_dir: data/screenshots
+
+# =========================================================
+#  Integrasi
+# =========================================================
+integrations:
+  # --- Telegram Bot (official Bot API, long polling) ---
+  telegram:
+    enabled: false
+    bot_token: ""              # atau TELEGRAM_BOT_TOKEN di .env
+    allowed_chat_ids: []       # kosong = tolak semua; bot akan memberi tahu chat ID Anda
+    poll_timeout: 25
+
+  # --- WhatsApp Cloud API (Meta) ---
+  whatsapp:
+    enabled: false
+    access_token: ""           # WHATSAPP_ACCESS_TOKEN
+    phone_number_id: ""        # WHATSAPP_PHONE_NUMBER_ID
+    verify_token: ""  # Configure a private value before enabling WhatsApp.
+    app_secret: ""             # WHATSAPP_APP_SECRET (opsional, untuk validasi signature)
+    api_version: "v21.0"
+    allowed_numbers: []        # mis. ["6281234567890"]; kosong = semua
+
+  # --- Home Assistant (REST API) ---
+  homeassistant:
+    enabled: false
+    base_url: "http://homeassistant.local:8123"
+    token: ""                  # HA_TOKEN (Long-Lived Access Token)
+    timeout: 10
+    allow_lock_control: false  # izinkan kontrol lock/alarm? default tidak
+
+  # --- Web dashboard + REST API ---
+  api:
+    host: "127.0.0.1"          # jangan 0.0.0.0 kecuali paham risikonya
+    port: 8765
+    api_key: ""                # jika diisi, wajib header X-API-Key
+    allow_cors: true
